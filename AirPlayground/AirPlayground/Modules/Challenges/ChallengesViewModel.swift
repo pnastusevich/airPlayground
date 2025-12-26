@@ -20,9 +20,11 @@ final class ChallengesViewModel: ObservableObject {
     private var lastUpdateTime: Date?
     private var challengeStartTime: Date?
     private let config = PlaneConfig.shared
+    private let completedChallengesKey = "completedChallenges"
     
     init() {
         setupChallenges()
+        loadCompletedChallenges()
         updateConfigInfo()
         config.$color
             .assign(to: \.planeColor, on: self)
@@ -250,6 +252,8 @@ final class ChallengesViewModel: ObservableObject {
             }
             activeChallenge = challenge
             
+            saveCompletedChallenge(challenge.title)
+            
             logger.logGameEvent("Challenge Completed", details: [
                 "challengeTitle": challenge.title,
                 "completionTime": String(format: "%.2f", challengeTime)
@@ -258,6 +262,27 @@ final class ChallengesViewModel: ObservableObject {
             stopChallenge()
         } else {
             activeChallenge = challenge
+        }
+    }
+    
+    private func saveCompletedChallenge(_ challengeTitle: String) {
+        var completedChallenges = getCompletedChallenges()
+        if !completedChallenges.contains(challengeTitle) {
+            completedChallenges.append(challengeTitle)
+            UserDefaults.standard.set(completedChallenges, forKey: completedChallengesKey)
+        }
+    }
+    
+    private func getCompletedChallenges() -> [String] {
+        return UserDefaults.standard.stringArray(forKey: completedChallengesKey) ?? []
+    }
+    
+    private func loadCompletedChallenges() {
+        let completedChallenges = getCompletedChallenges()
+        for index in challenges.indices {
+            if completedChallenges.contains(challenges[index].title) {
+                challenges[index].isCompleted = true
+            }
         }
     }
     

@@ -130,9 +130,10 @@ final class TrainingViewModel: ObservableObject {
         
         updateObstacles(deltaTime: deltaTime)
         
-        if checkCollisions() {
-            stopFlight()
-        }
+        // В режиме тренировки столкновения не заканчивают игру
+        // if checkCollisions() {
+        //     stopFlight()
+        // }
     }
     
     private func spawnObstacle() {

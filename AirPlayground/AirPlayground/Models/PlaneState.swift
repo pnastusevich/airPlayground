@@ -24,7 +24,7 @@ struct PlaneState {
             velocityY = 0.0
         }
         
-        angle = atan2(velocityY * 100, 1.0) * 180 / .pi
+        angle = -atan2(velocityY * 100, 1.0) * 180 / .pi
         angle = max(-30, min(30, angle))
     }
     
